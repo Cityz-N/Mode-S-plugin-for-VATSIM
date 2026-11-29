@@ -75,9 +75,9 @@ requests (see the comments at the top of `profiles.ini`).
 | PMDG 777 | Verified | ✓ | ✓ |
 | TFDi MD-11 | Verified | ✓ | ✓ |
 | Vision Jet (Microsoft) | Verified |  | ✓ |
-| Boeing 787 | Draft |  |  |
+| Boeing 787 (other versions) | Draft |  |  |
 | Contrail Falcon 50 | Draft |  |  |
-| iniBuilds Airbus family | Draft |  |  |
+| iniBuilds A340 / A380 / other Airbus | Draft |  |  |
 | Just Flight BAe 146 | Draft |  |  |
 | Just Flight F100 | Draft |  |  |
 | Just Flight F28 | Draft |  |  |

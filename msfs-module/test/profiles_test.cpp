@@ -40,9 +40,9 @@ int main(int argc, char** argv)
         CHECK(FindProfile(s, "boeing 787-10 asobo|c:\\...\\community\\mge-asobo-aircraft-b787-10\\x")->name == "Boeing 787 (HorizonSim / Asobo / Kuro)");
         CHECK(FindProfile(s, "boeing 787-8 base-ffcrr|c:\\...\\community\\kuro_b787-8\\simobjects\\airplanes\\kuro_b787_8\\aircraft.cfg")->name == "Boeing 787 (HorizonSim / Asobo / Kuro)");
         CHECK(FindProfile(s, "boeing 787-9 (ge) horizonsim house|x")->hdg == "(A:AUTOPILOT HEADING LOCK DIR:1, degrees)");
-        CHECK(FindProfile(s, "some other 787-9 mod|x")->name == "Boeing 787 (draft)");
+        CHECK(FindProfile(s, "some other 787-9 mod|x")->name == "Boeing 787 (other versions) (draft)");
         CHECK(FindProfile(s, "lvfr airbus a319 delta|c:\\...\\community\\lvfr-airbus-a319-ceo\\x")->name == "LVFR A318/A319 (draft)");
-        CHECK(FindProfile(s, "a330-300 inibuilds|c:\\...\\community\\inibuilds-aircraft-a330-300\\x")->name == "iniBuilds Airbus family (draft)");
+        CHECK(FindProfile(s, "a330-300 inibuilds|c:\\...\\community\\inibuilds-aircraft-a330-300\\x")->name == "iniBuilds A340 / A380 / other Airbus (draft)");
         CHECK(FindProfile(s, "a330-belugaxl|c:\\...\\streamedpackages\\fs24-microsoft-aircraft-belugaxl\\content\\simobjects\\airplanes\\microsoft-belugaxl\\x")->name == "A320neo V2 / A321neo / A330 / Beluga XL (iniBuilds, MSFS 2024 defaults)");
         CHECK(FindProfile(s, "microsoft vision jet executive seating|c:\\...\\fs24-microsoft-aircraft-sf50\\content\\simobjects\\airplanes\\microsoft_sf50\\x")->name == "Vision Jet (Microsoft)");
         CHECK(FindProfile(s, "a400m cargo|c:\\...\\fs24-microsoft-aircraft-a400m\\content\\simobjects\\airplanes\\a400m\\x")->name == "Airbus A400M (iniBuilds)");
