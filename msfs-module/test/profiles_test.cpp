@@ -45,6 +45,16 @@ int main(int argc, char** argv)
         CHECK(FindProfile(s, "a330-300 inibuilds|c:\\...\\community\\inibuilds-aircraft-a330-300\\x")->name == "iniBuilds Airbus family (draft)");
         CHECK(FindProfile(s, "a330-belugaxl|c:\\...\\streamedpackages\\fs24-microsoft-aircraft-belugaxl\\content\\simobjects\\airplanes\\microsoft-belugaxl\\x")->name == "A320neo V2 / A321neo / A330 / Beluga XL (iniBuilds, MSFS 2024 defaults)");
         CHECK(FindProfile(s, "microsoft vision jet executive seating|c:\\...\\fs24-microsoft-aircraft-sf50\\content\\simobjects\\airplanes\\microsoft_sf50\\x")->name == "Vision Jet (Microsoft)");
+        CHECK(FindProfile(s, "a400m cargo|c:\\...\\fs24-microsoft-aircraft-a400m\\content\\simobjects\\airplanes\\a400m\\x")->name == "Airbus A400M (iniBuilds)");
+        CHECK(FindProfile(s, "rafale c|c:\\...\\community2024\\azurpoly-aircraft-rafale-c\\simobjects\\airplanes\\azurpoly_rafale\\x")->name == "Azurpoly Rafale (no data)");
+        CHECK(FindProfile(s, "rafale c|c:\\azurpoly_rafale\\x")->hdg.empty() && FindProfile(s, "rafale c|c:\\azurpoly_rafale\\x")->alt == "0");
+        CHECK(FindProfile(s, "inibuilds global jet|c:\\...\\community2024\\inibuilds-aircraft-glex\\simobjects\\airplanes\\inibuilds_glex\\x")->name == "Global 6000 (iniBuilds)");
+        CHECK(FindProfile(s, "black square tbm 850 feather red|c:\\...\\community2024\\bksq-aircraft-tbm850\\x")->name == "Black Square TBM 850");
+        CHECK(FindProfile(s, "tbm 930 asobo|x")->name == "Standard");   // Asobo TBM 930 keeps the fallback
+        CHECK(FindProfile(s, "contrail falcon 50|c:\\...\\community2024\\ctl-aircraft-fa50\\simobjects\\airplanes\\ctl_fa50\\x")->name == "Contrail Falcon 50 (draft)");
+        CHECK(FindProfile(s, "mg hjet ha420 [preset default]|c:\\...\\community2024\\ffx-hjet\\simobjects\\airplanes\\hjet\\x")->name == "HondaJet (FlightFX)");
+        CHECK(FindProfile(s, "pc-12 ngx vip|c:\\...\\fs24-microsoft-aircraft-pc12-ngx\\content\\simobjects\\airplanes\\microsoft_pc12_ngx\\x")->name == "Pilatus PC-12 NGX (Microsoft)");
+        CHECK(FindProfile(s, "cessna c680: hb-sov|c:\\...\\community2024\\skyward-cessna-citation-c680\\simobjects\\airplanes\\cessna-citation-c680\\x")->name == "Citation Sovereign (Skyward)");
         CHECK(FindProfile(s, "a310-300|c:\\...\\community\\inibuilds-aircraft-a310\\x")->name == "iniBuilds A310");     // not the family
         CHECK(FindProfile(s, "airbus a350-900 afr la28|c:\\...\\community\\inibuilds-aircraft-a350\\x")->name == "A350 (iniBuilds)");   // verified wins
         CHECK(FindProfile(s, "fslabs a321neo|c:\\...\\community\\fsl-aircraft-a321\\x")->name == "FSLabs A32x");

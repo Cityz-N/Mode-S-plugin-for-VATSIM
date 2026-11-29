@@ -47,29 +47,36 @@ requests (see the comments at the top of `profiles.ini`).
 | A320neo V2 / A321neo / A330 / Beluga XL (iniBuilds, MSFS 2024 defaults) | Verified |  | ✓ |
 | A32NX (FlyByWire) | Verified | ✓ | ✓ |
 | A339 (Headwind) | Verified | ✓ | ✓ |
-| A346 (Aerosoft) | Verified | ✓ |  |
+| A346 (Aerosoft) | Verified | ✓ | ✓ |
 | A350 (iniBuilds) | Verified | ✓ | ✓ |
 | A380X (FlyByWire) | Verified | ✓ | ✓ |
+| Aerosoft CRJ | Verified |  | ✓ |
+| Airbus A400M (iniBuilds) | Verified |  | ✓ |
 | ATR 42/72-600 | Verified | ✓ | ✓ |
+| Black Square TBM 850 | Verified |  | ✓ |
 | Bluebird 757 | Verified | ✓ | ✓ |
 | Boeing 737 MAX (Asobo) | Verified |  | ✓ |
 | Boeing 747-8 | Verified |  | ✓ |
 | Boeing 787 (HorizonSim / Asobo / Kuro) | Verified | ✓ | ✓ |
 | Citation CJ4 | Verified |  | ✓ |
 | Citation Longitude | Verified |  | ✓ |
+| Citation Sovereign (Skyward) | Verified |  | ✓ |
 | Citation X (FlightFX) | Verified | ✓ | ✓ |
 | Fenix A319/A320/A321 | Verified |  | ✓ |
 | FSLabs A32x | Verified |  | ✓ |
 | FSS E-Jets | Verified |  | ✓ |
+| Global 6000 (iniBuilds) | Verified |  | ✓ |
+| HondaJet (FlightFX) | Verified |  | ✓ |
+| iFly 737 MAX | Verified |  | ✓ |
+| iniBuilds A300 | Verified |  | ✓ |
 | iniBuilds A310 | Verified |  | ✓ |
-| PMDG 737 | Verified | ✓ |  |
+| Pilatus PC-12 NGX (Microsoft) | Verified |  | ✓ |
+| PMDG 737 | Verified | ✓ | ✓ |
 | PMDG 777 | Verified | ✓ | ✓ |
-| TFDi MD-11 | Verified | ✓ |  |
+| TFDi MD-11 | Verified | ✓ | ✓ |
 | Vision Jet (Microsoft) | Verified |  | ✓ |
-| Aerosoft CRJ | Draft |  |  |
 | Boeing 787 | Draft |  |  |
-| iFly 737 MAX | Draft |  |  |
-| iniBuilds A300 | Draft |  |  |
+| Contrail Falcon 50 | Draft |  |  |
 | iniBuilds Airbus family | Draft |  |  |
 | Just Flight BAe 146 | Draft |  |  |
 | Just Flight F100 | Draft |  |  |
@@ -79,7 +86,7 @@ requests (see the comments at the top of `profiles.ini`).
 | LVFR A318/A319 | Draft |  |  |
 | Synaptic A22X | Draft |  |  |
 
-23 verified, 12 draft. A tick means checked in that simulator's cockpit.
+32 verified, 10 draft. A tick means checked in that simulator's cockpit.
 <!-- aircraft-list:end -->
 
 The [website](https://cityz-n.github.io/Mode-S-plugin-for-VATSIM/#aircraft) always shows the

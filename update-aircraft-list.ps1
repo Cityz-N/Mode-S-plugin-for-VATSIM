@@ -11,12 +11,14 @@ foreach ($line in Get-Content $ini) {
     if ($t -match '^\[(.+)\]$') {
         $name = $Matches[1]
         if ($name -in @('Update', 'Standard')) { $cur = $null; continue }
-        $cur = [pscustomobject]@{ Name = ($name -replace '\s*\(draft\)\s*$', ''); Verified = $false; Sims = '' }
+        $cur = [pscustomobject]@{ Name = ($name -replace '\s*\(draft\)\s*$', ''); Verified = $false; Sims = ''; Listed = $true }
         $rows += $cur
     } elseif ($cur -and $t -match '^verified\s*=\s*(.+)$') { $cur.Verified = $Matches[1].Trim() -match '^(yes|true|1)$' }
     elseif ($cur -and $t -match '^sims\s*=\s*(.+)$') { $cur.Sims = $Matches[1].Trim() }
+    elseif ($cur -and $t -match '^listed\s*=\s*(.+)$') { $cur.Listed = $Matches[1].Trim() -notmatch '^(no|false|0)$' }
 }
-$rows = @($rows | Sort-Object @{ Expression = { -not $_.Verified } }, Name)
+# "listed = no": sections that exist only to switch an aircraft off (not support it)
+$rows = @($rows | Where-Object Listed | Sort-Object @{ Expression = { -not $_.Verified } }, Name)
 $nV = @($rows | Where-Object Verified).Count
 $nD = $rows.Count - $nV
 function Test-Sim($r, $y) { $r.Verified -and $r.Sims -match $y }
