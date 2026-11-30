@@ -5,6 +5,30 @@ All notable changes to EHS Link. Versions follow `major.minor.patch`.
 Aircraft profiles are versioned separately (`[Update] version` in `profiles.ini`) and reach
 pilots automatically at every sim start, so new or fixed aircraft don't need a new release.
 
+## 0.2.3 — 2026-11-30
+
+**Who needs to update:** pilots (`EhsLink.vPilot.dll`). Controllers and the MSFS module are unchanged.
+
+### Pilots
+- **On/off switch in the Windows tray:** an **EHS** icon next to the clock shows the state
+  (green = sharing, blue = sharing from an unverified aircraft profile, yellow = this aircraft
+  can't be read, grey = waiting, red with a slash = off). Its menu pauses sharing until you
+  switch it back on or restart vPilot, or switches it off for good for the aircraft you're
+  flying. Sharing is still on by default at every vPilot start.
+- Switching off removes your data for controllers within seconds.
+- The icon's menu says what EHS Link is doing (sending, waiting for the sim, module missing,
+  aircraft not readable). vPilot only shows plugin messages in its debug output, so pilots
+  never saw EHS Link's messages before.
+- `EhsLink.ini` accepts `off_aircraft = <part of the sim title>` lines (one per aircraft);
+  the tray menu adds and removes them for you.
+
+### Aircraft (profiles, automatic — no download needed)
+- Verified in MSFS 2024 since 0.2.2: Citation Longitude, Citation X, Headwind A339, FBW A380X,
+  Beluga XL, Vision Jet, iniBuilds A300, A400M, PMDG 737, Aerosoft CRJ, iFly 737 MAX (no speed:
+  the aircraft doesn't expose it), Global 6000, Black Square TBM 850, HondaJet, TFDi MD-11,
+  PC-12 NGX, Citation Sovereign, Aerosoft A346. Contrail Falcon 50 added as a draft; the
+  Azurpoly Rafale sends nothing (its standard values are junk).
+
 ## 0.2.2 — 2026-11-20
 
 **Who needs to update:** controllers who want to share EHS data with other plugins

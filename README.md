@@ -14,9 +14,8 @@ Nothing travels over the VATSIM network. Data goes through a free public MQTT br
 
 Requirements: MSFS, vPilot. Nothing else (no FSUIPC).
 
-> **Simulator support:** tested in **MSFS 2020**. **MSFS 2024 is untested**: the module and
-> plugin are expected to work, but aircraft titles and the reworked default aircraft may need
-> new profiles. Reports (and snapshots) from 2024 users are very welcome.
+> **Simulator support:** **MSFS 2020 and MSFS 2024**. The aircraft list below shows which
+> aircraft have been checked in which simulator. Snapshots from other aircraft are very welcome.
 
 1. **Drag `Community\ehslink-module` into your MSFS Community folder.**
 2. **Drag `vPilot\EhsLink.vPilot.dll` into vPilot's `Plugins` folder** (e.g. `C:\vPilot\Plugins`).
@@ -27,7 +26,26 @@ Requirements: MSFS, vPilot. Nothing else (no FSUIPC).
      your real Mode S code, or
    - set the SimBrief airframe's **Mode S code** to `FE5` + any 3 characters from `0-9 A-F`,
      e.g. **`FE5000`** (filed as `CODE/FE5000`). `F…` codes aren't allocated to real aircraft.
-5. Connect to VATSIM. vPilot's message window shows which aircraft profile EHS Link is using.
+5. Connect to VATSIM. The **EHS Link icon** in the Windows tray turns green; its menu shows
+   which aircraft profile is being used. (vPilot only shows plugin messages in its debug
+   output, so the tray icon is where EHS Link tells you what it's doing.)
+
+**Switching it off.** Sharing is on every time vPilot starts. The **EHS Link icon** in the
+Windows tray (next to the clock; it may be under the ^ arrow) shows what's happening and is
+the switch:
+
+| Icon | Meaning |
+|---|---|
+| green **EHS** with a full bar | your selections are being shared (verified aircraft profile) |
+| blue **EHS** with a full bar | being shared, but this aircraft isn't verified yet (standard reading or draft profile; controllers see `EHS~`): a snapshot would help |
+| yellow **EHS** | this aircraft can't be read, so nothing is sent: send a snapshot (PMDG: turn any MCP knob once) |
+| grey **EHS** | on, but nothing to send yet (not connected, or the sim or module isn't running) |
+| red **EHS** with a slash | switched off: controllers see nothing from you |
+
+Click it for the menu: **Send EHS data** pauses sharing until you tick it again or restart
+vPilot; **Never for this aircraft** switches it off for good for the aircraft you're flying
+(saved in `EhsLink.ini` as an `off_aircraft = …` line; untick to undo). Switching off clears
+your data for controllers within seconds.
 
 PMDG aircraft need no extra setup: EHS Link reads the MCP values the aircraft publishes itself
 (no `EnableDataBroadcast` options-file edit). If you made an options file read-only for an
@@ -132,6 +150,8 @@ Optional `EhsLink.ini` next to the DLL:
 brokers = broker.hivemq.com:1883, broker.emqx.io:1883
 min_interval_ms = 1000
 heartbeat_ms = 10000
+; aircraft that never send: any part of the sim title, one per line (the tray menu adds these)
+off_aircraft = rafale
 ```
 
 ## Controllers (EuroScope)

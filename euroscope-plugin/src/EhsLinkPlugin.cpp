@@ -45,7 +45,7 @@ using namespace EuroScopePlugIn;
 namespace
 {
 const char* kName = "EHS Link";
-const char* kVersion = "0.2.2";
+const char* kVersion = "0.2.3";
 
 enum TagItems { kTagAlt = 1, kTagHdg, kTagSpd, kTagVs, kTagSummary, kTagStatus, kTagBaro, kTagCurIas, kTagCurMach };
 

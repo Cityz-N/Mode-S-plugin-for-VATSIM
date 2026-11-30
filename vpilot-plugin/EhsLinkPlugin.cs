@@ -3,7 +3,10 @@
 // Data goes to a public MQTT broker, never over the VATSIM network. See PROTOCOL.md.
 //
 // Install: copy EhsLink.vPilot.dll into vPilot's Plugins folder and restart vPilot.
-// Optional: EhsLink.ini next to the DLL (see ReadConfig) to change brokers or timings.
+// Optional: EhsLink.ini next to the DLL (see ReadConfig) to change brokers or timings, or to list
+// aircraft that never send ("off_aircraft = <part of the sim title>", one per line).
+// Tray icon: sharing is on at every vPilot start; the icon's menu pauses it for the session or
+// switches it off for good for the current aircraft (written to EhsLink.ini).
 
 using System;
 using System.Collections.Generic;
@@ -17,7 +20,7 @@ namespace EhsLink
 {
     public class EhsLinkPlugin : IPlugin
     {
-        public const string Version = "0.2.2";
+        public const string Version = "0.2.3";
         public const string TopicRoot = "ehslink/v1/";
 
         private IBroker _broker;
@@ -44,6 +47,13 @@ namespace EhsLink
         private ReadStatus? _lastStatus;
         private string _lastSource;
 
+        // on/off
+        private volatile bool _paused;                       // "Send EHS data" unticked: this vPilot session only
+        private readonly List<string> _offAircraft = new List<string>();   // lower-case title fragments (EhsLink.ini)
+        private string _iniPath;
+        private string _lastOff;                             // last off reason reported, to post once
+        private TrayIcon _tray;
+
         public string Name => "EHS Link";
 
         public void Initialize(IBroker broker)
@@ -62,10 +72,21 @@ namespace EhsLink
             {
                 StopSession();
                 _sim.Dispose();   // close SimConnect cleanly before vPilot exits
+                try { _tray?.Dispose(); } catch { }
             };
 
+            try
+            {
+                _tray = new TrayIcon();
+                _tray.SendChanged += on => { _paused = !on; };
+                _tray.NeverChanged += SetNeverForAircraft;
+                _tray.Start();
+            }
+            catch { _tray = null; }   // no tray: sharing still works, just without the switch
+
             new Thread(Loop) { IsBackground = true, Name = "EHS Link" }.Start();
-            Post("EHS Link " + Version + " loaded. Your autopilot selections will be shared with EHS Link controllers while you're connected.");
+            Post("EHS Link " + Version + " loaded. Your autopilot selections will be shared with EHS Link controllers while you're connected " +
+                 "(switch it off with the EHS Link icon in the Windows tray).");
         }
 
         // ------------------------------------------------------------------ main loop
@@ -88,21 +109,142 @@ namespace EhsLink
         {
             string callsign;
             lock (_gate) callsign = _callsign;
-            if (callsign == null) return;
 
             Selections sel;
             var status = sim.Read(out sel);
+            var title = status == ReadStatus.NoSim || status == ReadStatus.NoModule || status == ReadStatus.SimConnectUnavailable
+                ? null : sim.LastTitle;
+            bool never = IsOffAircraft(title);
+
+            // Switched off (session pause or "never for this aircraft"): clear what controllers
+            // see at once and stay quiet until switched back on.
+            string off = _paused ? "paused" : never ? "aircraft" : null;
+            if (off != null)
+            {
+                lock (_gate) { if (_callsign == callsign) ClearAndDisconnect(callsign); }
+                if (off != _lastOff)
+                {
+                    _lastOff = off;
+                    _lastStatus = null;   // report the aircraft again when switched back on
+                    Post(off == "paused"
+                        ? "EHS Link is off until you tick 'Send EHS data' in the tray icon or restart vPilot."
+                        : "EHS Link is off for this aircraft (" + title + "). Untick 'Never for this aircraft' in the tray icon to share again.");
+                }
+                Tray(TrayState.Off, off == "paused" ? "off (paused)" : "off for this aircraft",
+                     off == "paused" ? "Off: paused until vPilot restarts" : "Off for this aircraft", title, never);
+                return;
+            }
+            if (_lastOff != null) { _lastOff = null; Post("EHS Link is on again."); }
+
+            // Yellow even before connecting, so a pilot sees it while setting up the flight.
+            bool unreadable = status == ReadStatus.NoProfile || status == ReadStatus.NoApData || status == ReadStatus.PmdgBroadcastOff;
+            if (unreadable)
+            {
+                bool pmdg = title != null && title.IndexOf("pmdg", StringComparison.OrdinalIgnoreCase) >= 0;
+                Tray(TrayState.Unreadable, "this aircraft can't be read",
+                     pmdg ? "Can't read this aircraft yet: turn any MCP knob once"
+                          : "Can't read this aircraft: nothing is sent (send a snapshot)", title, never);
+            }
+
+            if (callsign == null)
+            {
+                if (!unreadable) Tray(TrayState.Standby, "on, not connected", "On: waiting for a VATSIM connection", title, never);
+                return;
+            }
+
             ReportStatus(status, sim, sel);
-            if (status != ReadStatus.Ok) return;
+            if (status != ReadStatus.Ok)
+            {
+                if (!unreadable) Tray(TrayState.Standby, "on, nothing to send", "On: " + StandbyText(status), title, never);
+                return;
+            }
 
             // Same lock as StopSession, so a disconnect can never interleave with a publish
             // (which would leave stale retained data on the broker).
+            bool sending;
             lock (_gate)
             {
                 if (_callsign != callsign) return;
-                if (!EnsureMqtt(callsign)) return;
-                PublishIfDue(callsign, sel);
+                sending = EnsureMqtt(callsign);
+                if (sending) PublishIfDue(callsign, sel);
             }
+            if (sending && sel.Verified) Tray(TrayState.Sending, "sending as " + callsign, "Sending as " + callsign + " (" + sel.Source + ")", title, never);
+            else if (sending) Tray(TrayState.SendingUnverified, "sending as " + callsign + ", not verified",
+                                   "Sending as " + callsign + " (" + sel.Source + ", not verified: a snapshot would help)", title, never);
+            else Tray(TrayState.Standby, "on, connecting", "On: connecting to the EHS server", title, never);
+        }
+
+        private static string StandbyText(ReadStatus s)
+        {
+            switch (s)
+            {
+                case ReadStatus.NoSim: return "waiting for the simulator";
+                case ReadStatus.NoModule: return "EHS Link module not running in MSFS";
+                case ReadStatus.NoProfile: case ReadStatus.NoApData: return "this aircraft can't be read";
+                case ReadStatus.PmdgBroadcastOff: return "PMDG data not available";
+                default: return "nothing to send";
+            }
+        }
+
+        private void Tray(TrayState state, string tip, string statusLine, string title, bool never)
+        {
+            try { _tray?.Update(state, tip, statusLine, !_paused, title, never); } catch { }
+        }
+
+        // Caller holds _gate. Removes our retained data from the broker and closes the connection.
+        private void ClearAndDisconnect(string callsign)
+        {
+            var m = _mqtt;
+            if (m == null) return;
+            if (callsign != null && m.IsConnected)
+            {
+                try { m.Publish(TopicRoot + callsign, new byte[0], true); } catch { }
+            }
+            try { m.Disconnect(); } catch { }
+            _mqtt = null;
+            _lastKey = null;
+        }
+
+        // ------------------------------------------------------------------ per-aircraft off list
+
+        private bool IsOffAircraft(string title)
+        {
+            if (string.IsNullOrEmpty(title)) return false;
+            var t = title.ToLowerInvariant();
+            lock (_offAircraft)
+                foreach (var f in _offAircraft) if (f.Length > 0 && t.Contains(f)) return true;
+            return false;
+        }
+
+        // From the tray: add the exact title to EhsLink.ini, or remove every entry matching it.
+        private void SetNeverForAircraft(string title, bool never)
+        {
+            if (string.IsNullOrEmpty(title)) return;
+            var t = title.ToLowerInvariant();
+            lock (_offAircraft)
+            {
+                if (never) { if (!IsOffAircraft(title)) _offAircraft.Add(t); }
+                else _offAircraft.RemoveAll(f => t.Contains(f));
+            }
+            try
+            {
+                var lines = File.Exists(_iniPath) ? new List<string>(File.ReadAllLines(_iniPath)) : new List<string>();
+                lines.RemoveAll(l => OffEntry(l) != null && (never ? OffEntry(l) == t : t.Contains(OffEntry(l))));
+                if (never) lines.Add("off_aircraft = " + title);
+                File.WriteAllLines(_iniPath, lines, new UTF8Encoding(false));
+            }
+            catch (Exception ex)
+            {
+                Post("EHS Link couldn't save this to " + _iniPath + " (" + ex.Message + "). It applies until vPilot restarts.");
+            }
+        }
+
+        private static string OffEntry(string line)
+        {
+            var l = line.Trim();
+            var eq = l.IndexOf('=');
+            if (eq < 0 || !l.Substring(0, eq).Trim().Equals("off_aircraft", StringComparison.OrdinalIgnoreCase)) return null;
+            return l.Substring(eq + 1).Trim().ToLowerInvariant();
         }
 
         private void PublishIfDue(string callsign, Selections sel)
@@ -225,6 +367,7 @@ namespace EhsLink
             {
                 var dir = Path.GetDirectoryName(typeof(EhsLinkPlugin).Assembly.Location);
                 var path = Path.Combine(dir ?? ".", "EhsLink.ini");
+                _iniPath = path;
                 if (!File.Exists(path)) return;
                 foreach (var raw in File.ReadAllLines(path))
                 {
@@ -249,6 +392,7 @@ namespace EhsLink
                             break;
                         case "min_interval_ms": if (int.TryParse(v, out n) && n >= 200) _minIntervalMs = n; break;
                         case "heartbeat_ms": if (int.TryParse(v, out n) && n >= 2000) _heartbeatMs = n; break;
+                        case "off_aircraft": if (v.Length > 0) lock (_offAircraft) _offAircraft.Add(v.ToLowerInvariant()); break;
                     }
                 }
             }

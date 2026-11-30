@@ -167,11 +167,17 @@
         </li>
         <li><strong>Drag the file <code>vPilot\EhsLink.vPilot.dll</code></strong> into vPilot's <em>Plugins</em> folder
           (for example <span class="path">C:\vPilot\Plugins</span>, inside the folder where vPilot is installed).</li>
-        <li><strong>Restart MSFS and vPilot.</strong> Connect as usual. vPilot's message window shows
-          <code>EHS Link reading … with the '…' profile</code>. That's it.</li>
+        <li><strong>Restart MSFS and vPilot.</strong> An <strong>EHS</strong> icon appears in the Windows tray, next to the clock
+          (it may be under the <strong>^</strong> arrow). Connect as usual: it turns <strong>green</strong> while your
+          selections are shared. That's it.</li>
       </ol>
     </div>
     <div class="note">PMDG aircraft need no extra setup. Updates for aircraft support download automatically every time you start the sim.</div>
+    <div class="note"><strong>Switching it off:</strong> sharing is on every time vPilot starts. The <strong>EHS</strong> icon in the
+      Windows tray, next to the clock, shows the state: green = sharing, blue = sharing but this aircraft isn't verified
+      yet (a snapshot would help), yellow = this aircraft can't be read
+      (send a snapshot), grey = waiting (not connected, or the sim isn't running), red with a slash = off. Click it to pause sharing for this session, or choose <em>Never for this aircraft</em>
+      to switch it off for good for the aircraft you're flying.</div>
 
     <h3>SimBrief: show that you're equipped (optional)</h3>
     <div class="card">
@@ -214,14 +220,19 @@
     </div>
 
     <h3>Something not working?</h3>
-    <details><summary>vPilot says "the EHS Link module isn't running in MSFS"</summary>
-      <p>The <code>ehslink-module</code> folder isn't in your Community folder, or it's nested one level too deep
-        (it must be <code>Community\ehslink-module\manifest.json</code>, not <code>Community\ehslink-module\ehslink-module\…</code>). Restart MSFS after fixing it.</p></details>
-    <details><summary>No EHS Link message at all in vPilot</summary>
-      <p><code>EhsLink.vPilot.dll</code> isn't in vPilot's <em>Plugins</em> folder, or vPilot wasn't restarted. Windows may also block downloaded files:
+    <p class="muted">Click the <strong>EHS</strong> tray icon: the first line of its menu says what EHS Link is doing.</p>
+    <details><summary>No EHS icon in the tray</summary>
+      <p>Check under the <strong>^</strong> arrow next to the clock first. If it isn't there, <code>EhsLink.vPilot.dll</code> isn't in vPilot's
+        <em>Plugins</em> folder, or vPilot wasn't restarted. Windows may also block downloaded files:
         right-click the DLL › Properties › tick <em>Unblock</em> › OK.</p></details>
-    <details><summary>"this aircraft doesn't publish its autopilot selections…"</summary>
+    <details><summary>The menu says "EHS Link module not running in MSFS"</summary>
+      <p>The <code>ehslink-module</code> folder isn't in your Community folder, or it's nested one level too deep
+        (it must be <code>Community\ehslink-module\manifest.json</code>, not <code>Community\ehslink-module\ehslink-module\…</code>).
+        MSFS 2024 uses its own <em>Community2024</em> folder. Restart MSFS after fixing it.</p></details>
+    <details><summary>The icon is yellow ("can't read this aircraft")</summary>
       <p>Your aircraft needs a profile. Send a snapshot (see above).</p></details>
+    <details><summary>The icon is yellow on a PMDG aircraft</summary>
+      <p>PMDG aircraft only publish their MCP values once something on the MCP changes. Turn any MCP knob once.</p></details>
   </section>
 
   <!-- ============================== AIRCRAFT ============================== -->
