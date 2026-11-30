@@ -59,6 +59,8 @@ not study-level add-ons with their own FCU/MCP logic; those need a profile. Prof
 requests (see the comments at the top of `profiles.ini`).
 
 <!-- aircraft-list:start -->
+**🔴 Most wanted: iniBuilds A340, iniBuilds A380, Leonardo MD-82, Just Flight BAe 146, LVFR A318/A319.** Fly one? Send a snapshot (see below).
+
 | Aircraft | Status | MSFS 2020 | MSFS 2024 |
 |---|---|:-:|:-:|
 | A320neo (Asobo) | Verified | ✓ |  |

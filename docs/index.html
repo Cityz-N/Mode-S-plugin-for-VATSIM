@@ -75,6 +75,8 @@
   code, .path { background: var(--code); border-radius: 5px; padding: 1px 6px; font-size: .92em;
                 font-family: ui-monospace, Consolas, monospace; word-break: break-all; }
   .muted { color: var(--muted); }
+  .wanted { color: var(--red); font-weight: 700; margin: 0 0 12px; }
+  .wanted a { color: inherit; }
   .note { border-left: 4px solid var(--accent); padding: 8px 14px; background: var(--card); border-radius: 0 8px 8px 0; margin: 12px 0; }
   table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: .95rem; }
   th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -195,7 +197,7 @@
 
     <p>Which aircraft are supported? See the <a href="#aircraft">aircraft list</a>.</p>
 
-    <h3>Your aircraft isn't listed or looks wrong? Send a snapshot</h3>
+    <h3 id="snapshot">Your aircraft isn't listed or looks wrong? Send a snapshot</h3>
     <div class="card">
       <ol class="steps">
         <li>Load the aircraft, power the autopilot panel, and dial <strong>ALT 12300</strong>, <strong>HDG 123</strong>,
@@ -244,6 +246,7 @@
     <div class="card" id="aircraft-list">
       <!-- Fallback, replaced by the live list from profiles.ini when GitHub is reachable -->
       <!-- aircraft-list:start -->
+      <p class="wanted">Most wanted: iniBuilds A340, iniBuilds A380, Leonardo MD-82, Just Flight BAe 146, LVFR A318/A319 &middot; <a href="#snapshot">fly one? Send a snapshot</a></p>
       <p><strong>Verified</strong>: A320neo (Asobo), A320neo V2 / A321neo / A330 / Beluga XL (iniBuilds, MSFS 2024 defaults), A32NX (FlyByWire), A339 (Headwind), A346 (Aerosoft), A350 (iniBuilds), A380X (FlyByWire), Aerosoft CRJ, Airbus A400M (iniBuilds), ATR 42/72-600, Black Square TBM 850, Bluebird 757, Boeing 737 MAX (Asobo), Boeing 747-8, Boeing 787 (HorizonSim / Asobo / Kuro), Citation CJ4, Citation Longitude, Citation Sovereign (Skyward), Citation X (FlightFX), Fenix A319/A320/A321, FSLabs A32x, FSS E-Jets, Global 6000 (iniBuilds), HondaJet (FlightFX), iFly 737 MAX, iniBuilds A300, iniBuilds A310, Pilatus PC-12 NGX (Microsoft), PMDG 737, PMDG 777, TFDi MD-11, Vision Jet (Microsoft).</p>
       <p style="margin:0"><strong>Draft</strong>: Boeing 787 (other versions), Contrail Falcon 50, iniBuilds A340 / A380 / other Airbus, Just Flight BAe 146, Just Flight F100, Just Flight F28, Learjet 35A, Leonardo MD-82, LVFR A318/A319, Synaptic A22X.</p>
 <!-- aircraft-list:end -->
@@ -428,9 +431,10 @@ CFL 120  <span class="b">SEL 120</span>  ---  ---   <span class="x">EHS~</span>
       var eq = l.indexOf("=");
       if (cur && eq > 0) cur.p[l.slice(0, eq).trim().toLowerCase()] = l.slice(eq + 1).trim();
     });
-    list.forEach(function (s) { if (/^update$/i.test(s.name)) version = s.p.version || ""; });
+    var wanted = "";
+    list.forEach(function (s) { if (/^update$/i.test(s.name)) { version = s.p.version || ""; wanted = s.p.wanted || ""; } });
     // real aircraft only: skip [Update], the fallback (no "match") and sections marked "listed = no"
-    return { version: version, aircraft: list.filter(function (s) {
+    return { version: version, wanted: wanted, aircraft: list.filter(function (s) {
       return !/^update$/i.test(s.name) && s.p.match && !/^(no|false|0)$/i.test(s.p.listed || "");
     }) };
   }
@@ -446,7 +450,9 @@ CFL 120  <span class="b">SEL 120</span>  ---  ---   <span class="x">EHS~</span>
     });
     rows.sort(function (a, b) { return (b.verified - a.verified) || a.name.localeCompare(b.name); });
     var nV = rows.filter(function (r) { return r.verified; }).length;
-    var html = '<input class="ac-filter" type="search" placeholder="Search an aircraft…" aria-label="Search an aircraft">' +
+    var html = (data.wanted ? '<p class="wanted">Most wanted: ' + esc(data.wanted) +
+        ' · <a href="#snapshot">fly one? Send a snapshot</a></p>' : "") +
+      '<input class="ac-filter" type="search" placeholder="Search an aircraft…" aria-label="Search an aircraft">' +
       '<table class="ac"><thead><tr><th>Aircraft</th><th>Status</th><th class="c">MSFS 2020</th><th class="c">MSFS 2024</th></tr></thead><tbody>';
     rows.forEach(function (r) {
       html += "<tr><td>" + esc(r.name) + "</td><td>" +

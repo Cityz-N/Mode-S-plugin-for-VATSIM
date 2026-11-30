@@ -5,15 +5,17 @@ $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
 $ini = Join-Path $root "msfs-module\package\profiles.ini"
 
-$rows = @(); $cur = $null
+$rows = @(); $cur = $null; $inUpdate = $false; $wanted = ''
 foreach ($line in Get-Content $ini) {
     $t = $line.Trim()
     if ($t -match '^\[(.+)\]$') {
         $name = $Matches[1]
+        $inUpdate = $name -eq 'Update'
         if ($name -in @('Update', 'Standard')) { $cur = $null; continue }
         $cur = [pscustomobject]@{ Name = ($name -replace '\s*\(draft\)\s*$', ''); Verified = $false; Sims = ''; Listed = $true }
         $rows += $cur
-    } elseif ($cur -and $t -match '^verified\s*=\s*(.+)$') { $cur.Verified = $Matches[1].Trim() -match '^(yes|true|1)$' }
+    } elseif ($inUpdate -and $t -match '^wanted\s*=\s*(.+)$') { $wanted = $Matches[1].Trim() }
+    elseif ($cur -and $t -match '^verified\s*=\s*(.+)$') { $cur.Verified = $Matches[1].Trim() -match '^(yes|true|1)$' }
     elseif ($cur -and $t -match '^sims\s*=\s*(.+)$') { $cur.Sims = $Matches[1].Trim() }
     elseif ($cur -and $t -match '^listed\s*=\s*(.+)$') { $cur.Listed = $Matches[1].Trim() -notmatch '^(no|false|0)$' }
 }
@@ -24,8 +26,10 @@ $nD = $rows.Count - $nV
 function Test-Sim($r, $y) { $r.Verified -and $r.Sims -match $y }
 function Get-Tick($b) { if ($b) { [string][char]0x2713 } else { '' } }
 
-# README: markdown table
-$md = @("| Aircraft | Status | MSFS 2020 | MSFS 2024 |", "|---|---|:-:|:-:|")
+# README: markdown table, with the most-wanted line on top (GitHub can't colour text: red marker)
+$md = @()
+if ($wanted) { $md += "**$([char]::ConvertFromUtf32(0x1F534)) Most wanted: $wanted.** Fly one? Send a snapshot (see below)."; $md += "" }
+$md += @("| Aircraft | Status | MSFS 2020 | MSFS 2024 |", "|---|---|:-:|:-:|")
 foreach ($r in $rows) {
     $st = if ($r.Verified) { 'Verified' } else { 'Draft' }
     $md += "| $($r.Name) | $st | $(Get-Tick (Test-Sim $r '2020')) | $(Get-Tick (Test-Sim $r '2024')) |"
@@ -37,7 +41,9 @@ $md += "$nV verified, $nD draft. A tick means checked in that simulator's cockpi
 function ConvertTo-Html([string]$s) { $s.Replace('&', '&amp;').Replace('<', '&lt;').Replace('>', '&gt;') }
 $v = ($rows | Where-Object Verified | ForEach-Object { ConvertTo-Html $_.Name }) -join ', '
 $d = ($rows | Where-Object { -not $_.Verified } | ForEach-Object { ConvertTo-Html $_.Name }) -join ', '
-$html = @("      <p><strong>Verified</strong>: $v.</p>", "      <p style=`"margin:0`"><strong>Draft</strong>: $d.</p>")
+$html = @()
+if ($wanted) { $html += "      <p class=`"wanted`">Most wanted: $(ConvertTo-Html $wanted) &middot; <a href=`"#snapshot`">fly one? Send a snapshot</a></p>" }
+$html += @("      <p><strong>Verified</strong>: $v.</p>", "      <p style=`"margin:0`"><strong>Draft</strong>: $d.</p>")
 
 function Set-Between($path, $start, $end, [string[]]$body) {
     $text = [IO.File]::ReadAllText($path)
